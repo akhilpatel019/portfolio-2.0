@@ -39,7 +39,15 @@ npm run build   # production build → dist/
 npm run preview # preview the production build
 ```
 
-## Deploy
+## Deploy (Netlify)
 
-`npm run build` produces a static `dist/` — drag it into Netlify or connect the
-repo, with build command `npm run build` and publish directory `dist`.
+The repo ships with `netlify.toml`, so a **git-connected deploy just works**:
+
+1. Netlify → *Add new site* → *Import an existing project* → pick this GitHub repo
+2. Netlify auto-reads `netlify.toml`: build command `npm run build`, publish dir `dist`
+3. Deploy — done
+
+> ⚠️ Do **not** drag-and-drop the repo root into Netlify Drop — that publishes the
+> raw source (unstyled HTML). If you prefer drag-and-drop, run `npm run build`
+> locally first, then drop the generated **`dist/`** folder.
+
