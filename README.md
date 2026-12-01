@@ -8,8 +8,9 @@ dark, bold, and 3D. Built with **Vite**, **Three.js** and **GSAP**.
 | Layer | Choice |
 |---|---|
 | Build tool | [Vite](https://vitejs.dev) |
-| 3D hero scene | [Three.js](https://threejs.org) — lazy-loaded, mouse parallax + scroll drift |
-| Motion & reveals | [GSAP](https://gsap.com) + ScrollTrigger |
+| 3D hero scene | [Three.js](https://threejs.org) — lazy-loaded, mouse parallax + scroll camera dive + click pulse |
+| Motion & reveals | [GSAP](https://gsap.com) + ScrollTrigger · ScrollSmoother · SplitText |
+| Interactions | custom cursor, magnetic buttons, 3D tilt cards, velocity-reactive marquee, floating work previews |
 | Fonts | Space Grotesk · Inter · JetBrains Mono (Google Fonts) |
 
 ## Sections

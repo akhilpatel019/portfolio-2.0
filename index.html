@@ -21,6 +21,13 @@
     <!-- site styles: linked directly so the page is styled even before JS runs -->
     <link rel="stylesheet" href="/src/style.css" />
 
+    <noscript>
+      <style>
+        .preloader, .cursor-dot, .cursor-ring, .progress-bar { display: none !important; }
+        html.is-locked { overflow: auto !important; }
+      </style>
+    </noscript>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -43,6 +50,11 @@
   </head>
   <body>
     <a class="skip-link" href="#home">Skip to content</a>
+
+    <!-- Fixed chrome (outside smooth-content) -->
+    <div class="progress-bar" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
 
     <!-- Preloader -->
     <div class="preloader" aria-hidden="true">
@@ -86,419 +98,432 @@
       </div>
     </div>
 
-    <main>
-      <!-- ============ HERO ============ -->
-      <section class="hero" id="home">
-        <canvas id="hero-canvas" aria-hidden="true"></canvas>
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="hero-grid-lines" aria-hidden="true"></div>
+    <!-- Floating work preview (desktop, created by JS, styled here for CSP-less load) -->
+    <div class="work-preview" aria-hidden="true">
+      <span class="wp-thumb"></span>
+      <span class="wp-body">
+        <span class="wp-title"></span>
+        <span class="wp-cta mono">LIVE SITE ↗</span>
+      </span>
+    </div>
 
-        <div class="container hero-content">
-          <p class="hero-kicker mono">// Portfolio 2.0 — Rajkot, India</p>
-          <h1 class="hero-name">
-            <span class="line"><span class="line-inner">Akhil</span></span>
-            <span class="line"><span class="line-inner outline">Patel</span></span>
-          </h1>
-          <p class="hero-role mono">
-            <span class="role-prefix">&gt;</span>
-            <span class="role-mask"><span id="role-text">Frontend Developer</span></span>
-          </p>
-          <p class="hero-copy">
-            I build fast, responsive, user-first websites — from pixel-perfect
-            frontends to full WordPress &amp; Shopify builds. Clean code, smooth
-            interactions, experiences that feel effortless.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn--solid magnetic" href="#work">View Work <span aria-hidden="true">↓</span></a>
-            <a class="btn btn--ghost magnetic" href="#contact">Get in Touch</a>
-          </div>
-        </div>
+    <div id="smooth-wrapper">
+      <div id="smooth-content">
+        <main>
+          <!-- ============ HERO ============ -->
+          <section class="hero" id="home">
+            <canvas id="hero-canvas" aria-hidden="true"></canvas>
+            <div class="hero-glow" data-speed="0.85" aria-hidden="true"></div>
+            <div class="hero-grid-lines" data-speed="0.9" aria-hidden="true"></div>
 
-        <div class="container hero-foot">
-          <span class="hero-foot-item mono">Based in Rajkot, Gujarat — IN</span>
-          <span class="hero-foot-item availability mono">
-            <span class="dot" aria-hidden="true"></span> Available for new projects
-          </span>
-          <span class="hero-foot-item scroll-cue mono">Scroll <span class="cue-arrow" aria-hidden="true">↓</span></span>
-        </div>
-      </section>
-
-      <!-- ============ MARQUEE ============ -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>JavaScript</span><i>✦</i>
-          <span>WordPress</span><i>✦</i><span>Elementor</span><i>✦</i><span>Divi</span><i>✦</i>
-          <span>Shopify</span><i>✦</i><span>Liquid</span><i>✦</i><span>Bootstrap</span><i>✦</i>
-          <span>PHP</span><i>✦</i><span>Three.js</span><i>✦</i><span>GSAP</span><i>✦</i>
-          <span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>JavaScript</span><i>✦</i>
-          <span>WordPress</span><i>✦</i><span>Elementor</span><i>✦</i><span>Divi</span><i>✦</i>
-          <span>Shopify</span><i>✦</i><span>Liquid</span><i>✦</i><span>Bootstrap</span><i>✦</i>
-          <span>PHP</span><i>✦</i><span>Three.js</span><i>✦</i><span>GSAP</span><i>✦</i>
-        </div>
-      </div>
-
-      <!-- ============ ABOUT ============ -->
-      <section class="section" id="about">
-        <div class="container">
-          <header class="section-head" data-reveal>
-            <p class="section-label mono"><span class="section-num">01</span>About</p>
-            <h2 class="section-title">Code with <em>intent</em>.</h2>
-          </header>
-
-          <div class="about-grid">
-            <div class="about-text" data-reveal>
-              <p>
-                I'm a frontend, WordPress and Shopify developer from Rajkot,
-                India. For the past two years I've been turning designs into
-                fast, accessible websites — from landing pages and marketing
-                sites to full CMS builds and e-commerce storefronts.
+            <div class="container hero-content">
+              <p class="hero-kicker mono">// Portfolio 2.0 — Rajkot, India</p>
+              <h1 class="hero-name">
+                <span class="line"><span class="line-inner">Akhil</span></span>
+                <span class="line"><span class="line-inner outline">Patel<span class="name-dot">.</span></span></span>
+              </h1>
+              <p class="hero-role mono">
+                <span class="role-prefix">&gt;</span>
+                <span class="role-mask"><span id="role-text">Frontend Developer</span></span>
               </p>
-              <p>
-                I care about the details most people never notice: the easing
-                on a hover, the semantic tag behind every heading, the
-                Lighthouse score nobody asked for but everybody feels. That's
-                where good websites come from.
+              <p class="hero-copy">
+                I build fast, responsive, user-first websites — from pixel-perfect
+                frontends to full WordPress &amp; Shopify builds. Clean code, smooth
+                interactions, experiences that feel effortless.
               </p>
-              <p class="about-sign mono">— Akhil</p>
+              <div class="hero-cta">
+                <a class="btn btn--solid magnetic shine" href="#work">View Work <span aria-hidden="true">↓</span></a>
+                <a class="btn btn--ghost magnetic" href="#contact">Get in Touch</a>
+              </div>
             </div>
 
-            <div class="pillars" data-reveal-stagger>
-              <article class="pillar">
-                <span class="pillar-num mono">/01</span>
-                <h3>Clean, scalable builds</h3>
-                <p>Structured, maintainable code that stays easy to update as your site grows.</p>
-              </article>
-              <article class="pillar">
-                <span class="pillar-num mono">/02</span>
-                <h3>Experience-first design</h3>
-                <p>Layouts that feel intuitive and balanced on every screen size.</p>
-              </article>
-              <article class="pillar">
-                <span class="pillar-num mono">/03</span>
-                <h3>Performance obsessed</h3>
-                <p>Optimised assets, smooth interactions, cross-browser consistency.</p>
-              </article>
-              <article class="pillar">
-                <span class="pillar-num mono">/04</span>
-                <h3>Always levelling up</h3>
-                <p>Currently exploring Three.js, GSAP and modern Shopify theme development.</p>
-              </article>
+            <div class="container hero-foot">
+              <span class="hero-foot-item mono">Based in Rajkot, Gujarat — IN</span>
+              <span class="hero-foot-item availability mono">
+                <span class="dot" aria-hidden="true"></span> Available for new projects
+              </span>
+              <span class="hero-foot-item scroll-cue mono">Scroll <span class="cue-arrow" aria-hidden="true">↓</span></span>
             </div>
-          </div>
+          </section>
 
-          <div class="stats" data-reveal-stagger>
-            <div class="stat">
-              <span class="stat-num" data-count="2" data-suffix="+">0</span>
-              <span class="stat-label mono">Years experience</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" data-count="7" data-suffix="+">0</span>
-              <span class="stat-label mono">Projects shipped</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" data-count="12" data-suffix="+">0</span>
-              <span class="stat-label mono">Technologies</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" data-count="8.44" data-suffix="">0</span>
-              <span class="stat-label mono">BCA CGPA</span>
+          <!-- ============ MARQUEE ============ -->
+          <div class="marquee" aria-hidden="true">
+            <div class="marquee-track" id="marquee-track">
+              <span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>JavaScript</span><i>✦</i>
+              <span>WordPress</span><i>✦</i><span>Elementor</span><i>✦</i><span>Divi</span><i>✦</i>
+              <span>Shopify</span><i>✦</i><span>Liquid</span><i>✦</i><span>Bootstrap</span><i>✦</i>
+              <span>PHP</span><i>✦</i><span>Three.js</span><i>✦</i><span>GSAP</span><i>✦</i>
+              <span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>JavaScript</span><i>✦</i>
+              <span>WordPress</span><i>✦</i><span>Elementor</span><i>✦</i><span>Divi</span><i>✦</i>
+              <span>Shopify</span><i>✦</i><span>Liquid</span><i>✦</i><span>Bootstrap</span><i>✦</i>
+              <span>PHP</span><i>✦</i><span>Three.js</span><i>✦</i><span>GSAP</span><i>✦</i>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- ============ SKILLS ============ -->
-      <section class="section" id="skills">
-        <div class="container">
-          <header class="section-head" data-reveal>
-            <p class="section-label mono"><span class="section-num">02</span>Skills</p>
-            <h2 class="section-title">Tools that <em>ship</em>.</h2>
-          </header>
+          <!-- ============ ABOUT ============ -->
+          <section class="section" id="about">
+            <div class="container">
+              <header class="section-head" data-reveal>
+                <p class="section-label mono"><span class="section-num">01</span>About</p>
+                <h2 class="section-title">Code with <em>intent</em>.</h2>
+              </header>
 
-          <div class="skills-grid" data-reveal-stagger>
-            <article class="skill">
-              <span class="skill-idx mono">01</span>
-              <h3>HTML5</h3>
-              <p>Semantic, accessible markup with real structure.</p>
-              <span class="chip">Core</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">02</span>
-              <h3>CSS3</h3>
-              <p>Responsive layouts with genuine visual hierarchy.</p>
-              <span class="chip">Core</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">03</span>
-              <h3>JavaScript</h3>
-              <p>Interactions that make sites feel alive.</p>
-              <span class="chip">Core</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">04</span>
-              <h3>Bootstrap</h3>
-              <p>Rapid responsive grids without the mess.</p>
-              <span class="chip">Core</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">05</span>
-              <h3>WordPress</h3>
-              <p>Custom builds that stay easy to manage and expand.</p>
-              <span class="chip">CMS</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">06</span>
-              <h3>Elementor</h3>
-              <p>Structured pages, editable by anyone on the team.</p>
-              <span class="chip">CMS</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">07</span>
-              <h3>Divi</h3>
-              <p>Polished layouts at speed, without sacrificing quality.</p>
-              <span class="chip">CMS</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">08</span>
-              <h3>PHP — Basics</h3>
-              <p>Custom WordPress functionality and backend tweaks.</p>
-              <span class="chip">CMS</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">09</span>
-              <h3>Shopify</h3>
-              <p>Storefronts that load fast and sell well.</p>
-              <span class="chip">E-commerce</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">10</span>
-              <h3>Liquid</h3>
-              <p>Templating for custom Shopify themes.</p>
-              <span class="chip chip--learning">Learning</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">11</span>
-              <h3>Shopify Theme Dev</h3>
-              <p>Custom-tailored e-commerce experiences.</p>
-              <span class="chip chip--learning">Learning</span>
-            </article>
-            <article class="skill">
-              <span class="skill-idx mono">12</span>
-              <h3>Three.js &amp; GSAP</h3>
-              <p>WebGL scenes and scroll-driven motion — as you can see.</p>
-              <span class="chip chip--learning">Exploring</span>
-            </article>
-          </div>
-        </div>
-      </section>
+              <div class="about-grid">
+                <div class="about-text" data-reveal>
+                  <p>
+                    I'm a frontend, WordPress and Shopify developer from Rajkot,
+                    India. For the past two years I've been turning designs into
+                    fast, accessible websites — from landing pages and marketing
+                    sites to full CMS builds and e-commerce storefronts.
+                  </p>
+                  <p>
+                    I care about the details most people never notice: the easing
+                    on a hover, the semantic tag behind every heading, the
+                    Lighthouse score nobody asked for but everybody feels. That's
+                    where good websites come from.
+                  </p>
+                  <p class="about-sign mono">— Akhil</p>
+                </div>
 
-      <!-- ============ JOURNEY ============ -->
-      <section class="section" id="journey">
-        <div class="container">
-          <header class="section-head" data-reveal>
-            <p class="section-label mono"><span class="section-num">03</span>Journey</p>
-            <h2 class="section-title">The road <em>so far</em>.</h2>
-          </header>
-
-          <ol class="timeline">
-            <li class="tl-item" data-reveal>
-              <div class="tl-meta">
-                <span class="tl-date mono">Jul 2026 — Present</span>
-                <span class="chip chip--current">Current</span>
+                <div class="pillars" data-reveal-stagger>
+                  <article class="pillar tilt" data-tilt>
+                    <span class="pillar-num mono">/01</span>
+                    <h3>Clean, scalable builds</h3>
+                    <p>Structured, maintainable code that stays easy to update as your site grows.</p>
+                  </article>
+                  <article class="pillar tilt" data-tilt>
+                    <span class="pillar-num mono">/02</span>
+                    <h3>Experience-first design</h3>
+                    <p>Layouts that feel intuitive and balanced on every screen size.</p>
+                  </article>
+                  <article class="pillar tilt" data-tilt>
+                    <span class="pillar-num mono">/03</span>
+                    <h3>Performance obsessed</h3>
+                    <p>Optimised assets, smooth interactions, cross-browser consistency.</p>
+                  </article>
+                  <article class="pillar tilt" data-tilt>
+                    <span class="pillar-num mono">/04</span>
+                    <h3>Always levelling up</h3>
+                    <p>Currently exploring Three.js, GSAP and modern Shopify theme development.</p>
+                  </article>
+                </div>
               </div>
-              <div class="tl-body">
-                <h3>Shopify &amp; WordPress Developer</h3>
-                <span class="tl-org mono">ShopiScouts</span>
-                <p>
-                  Building e-commerce storefronts and WordPress sites — theme
-                  customisation, Liquid templates, and frontend feature work.
-                </p>
-              </div>
-            </li>
-            <li class="tl-item" data-reveal>
-              <div class="tl-meta">
-                <span class="tl-date mono">Aug 2025 — Jul 2026</span>
-              </div>
-              <div class="tl-body">
-                <h3>Frontend &amp; WordPress Developer</h3>
-                <span class="tl-org mono">Getz Business Technology</span>
-                <p>
-                  Responsive frontend development, WordPress customisation, UI
-                  implementation and performance-focused builds.
-                </p>
-              </div>
-            </li>
-            <li class="tl-item" data-reveal>
-              <div class="tl-meta">
-                <span class="tl-date mono">Apr 2025 — Jul 2025</span>
-              </div>
-              <div class="tl-body">
-                <h3>Web Designer Intern</h3>
-                <span class="tl-org mono">NY Infoway</span>
-                <p>
-                  Responsive website layouts, frontend design implementation
-                  and modern UI development practices.
-                </p>
-              </div>
-            </li>
-            <li class="tl-item" data-reveal>
-              <div class="tl-meta">
-                <span class="tl-date mono">May 2025</span>
-              </div>
-              <div class="tl-body">
-                <h3>BCA Graduation</h3>
-                <span class="tl-org mono">CGPA 8.44</span>
-                <p>
-                  Bachelor of Computer Applications — a strong foundation in
-                  programming, web technologies and software development.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
 
-      <!-- ============ WORK ============ -->
-      <section class="section" id="work">
-        <div class="container">
-          <header class="section-head" data-reveal>
-            <p class="section-label mono"><span class="section-num">04</span>Work</p>
-            <h2 class="section-title">Selected <em>work</em>.</h2>
-            <p class="section-sub">Client projects designed &amp; developed end-to-end.</p>
-          </header>
-
-          <ul class="work-list">
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://dharmengineering.com/" target="_blank" rel="noopener">
-                <span class="work-num mono">01</span>
-                <span class="work-main">
-                  <span class="work-title">Dharm Engineering</span>
-                  <span class="work-desc">Professional business website — clean layout, responsive structure, user-friendly experience.</span>
-                </span>
-                <span class="work-tags mono"><span>WordPress</span><span>Responsive</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://greevos.com/" target="_blank" rel="noopener">
-                <span class="work-num mono">02</span>
-                <span class="work-main">
-                  <span class="work-title">Greevos</span>
-                  <span class="work-desc">Marketing-focused website with a responsive, brand-oriented interface.</span>
-                </span>
-                <span class="work-tags mono"><span>WordPress</span><span>Branding</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://radhecon.com/" target="_blank" rel="noopener">
-                <span class="work-num mono">03</span>
-                <span class="work-main">
-                  <span class="work-title">Radhecon</span>
-                  <span class="work-desc">Corporate site for Radhe Construction, an EPC &amp; infrastructure company in Rajkot.</span>
-                </span>
-                <span class="work-tags mono"><span>Corporate</span><span>Responsive</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://www.rma.org.in/" target="_blank" rel="noopener">
-                <span class="work-num mono">04</span>
-                <span class="work-main">
-                  <span class="work-title">RMA</span>
-                  <span class="work-desc">Modern responsive website for Rajkot Management Association.</span>
-                </span>
-                <span class="work-tags mono"><span>Organization</span><span>Responsive</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://www.shreesatyanarayanmandir.org/" target="_blank" rel="noopener">
-                <span class="work-num mono">05</span>
-                <span class="work-main">
-                  <span class="work-title">Shree Satyanarayan Mandir</span>
-                  <span class="work-desc">Informational website — simple, clean and responsive by design.</span>
-                </span>
-                <span class="work-tags mono"><span>WordPress</span><span>Informational</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://theonefitnesszone.com/" target="_blank" rel="noopener">
-                <span class="work-num mono">06</span>
-                <span class="work-main">
-                  <span class="work-title">The One Fitness Zone</span>
-                  <span class="work-desc">Services and facilities for a Rajkot fitness centre, in a clean responsive layout.</span>
-                </span>
-                <span class="work-tags mono"><span>Business</span><span>Responsive</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li class="work-row" data-reveal>
-              <a class="work-link" href="https://mightyinc.in/" target="_blank" rel="noopener">
-                <span class="work-num mono">07</span>
-                <span class="work-main">
-                  <span class="work-title">Mighty Inc.</span>
-                  <span class="work-desc">Sleek Divi 5 build with strong branding and smooth responsive interactions.</span>
-                </span>
-                <span class="work-tags mono"><span>Divi 5</span><span>Branding</span></span>
-                <span class="work-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          </ul>
-
-          <p class="work-more mono" data-reveal>
-            More experiments on
-            <a href="https://github.com/akhilpatel019" target="_blank" rel="noopener">GitHub ↗</a>
-          </p>
-        </div>
-      </section>
-
-      <!-- ============ CONTACT ============ -->
-      <section class="section section--contact" id="contact">
-        <div class="container">
-          <header class="section-head" data-reveal>
-            <p class="section-label mono"><span class="section-num">05</span>Contact</p>
-            <h2 class="section-title">Let's build something <em>worth shipping</em>.</h2>
-            <p class="section-sub">
-              Have a project in mind, or just want to say hi? My inbox is always open.
-            </p>
-          </header>
-
-          <a class="contact-mail magnetic" href="mailto:akhilpatel99097@gmail.com" data-reveal>
-            akhilpatel99097<span class="at">@</span>gmail.com
-            <span class="contact-mail-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <div class="contact-meta" data-reveal-stagger>
-            <a class="contact-card" href="tel:+919909726433">
-              <span class="mono contact-card-label">Phone</span>
-              <span>+91 99097 26433</span>
-            </a>
-            <div class="contact-card">
-              <span class="mono contact-card-label">Location</span>
-              <span>Rajkot, Gujarat — India</span>
+              <div class="stats" data-reveal-stagger>
+                <div class="stat">
+                  <span class="stat-num" data-count="2" data-suffix="+">0</span>
+                  <span class="stat-label mono">Years experience</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-num" data-count="7" data-suffix="+">0</span>
+                  <span class="stat-label mono">Projects shipped</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-num" data-count="12" data-suffix="+">0</span>
+                  <span class="stat-label mono">Technologies</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-num" data-count="8.44" data-suffix="">0</span>
+                  <span class="stat-label mono">BCA CGPA</span>
+                </div>
+              </div>
             </div>
-            <a class="contact-card" href="https://github.com/akhilpatel019" target="_blank" rel="noopener">
-              <span class="mono contact-card-label">GitHub</span>
-              <span>@akhilpatel019 ↗</span>
-            </a>
-            <a class="contact-card" href="https://canva.link/8o2vf8k4jli3kq1" target="_blank" rel="noopener">
-              <span class="mono contact-card-label">Resume</span>
-              <span>View CV ↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
+          </section>
 
-    <footer class="footer">
-      <div class="container footer-inner">
-        <p class="mono">© <span id="year">2026</span> Akhil Patel — Portfolio 2.0</p>
-        <p class="mono footer-built">Built with Vite · Three.js · GSAP</p>
-        <a class="mono to-top" href="#home">Back to top ↑</a>
+          <!-- ============ SKILLS ============ -->
+          <section class="section" id="skills">
+            <div class="container">
+              <header class="section-head" data-reveal>
+                <p class="section-label mono"><span class="section-num">02</span>Skills</p>
+                <h2 class="section-title">Tools that <em>ship</em>.</h2>
+              </header>
+
+              <div class="skills-grid" data-reveal-stagger>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">01</span>
+                  <h3>HTML5</h3>
+                  <p>Semantic, accessible markup with real structure.</p>
+                  <span class="chip">Core</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">02</span>
+                  <h3>CSS3</h3>
+                  <p>Responsive layouts with genuine visual hierarchy.</p>
+                  <span class="chip">Core</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">03</span>
+                  <h3>JavaScript</h3>
+                  <p>Interactions that make sites feel alive.</p>
+                  <span class="chip">Core</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">04</span>
+                  <h3>Bootstrap</h3>
+                  <p>Rapid responsive grids without the mess.</p>
+                  <span class="chip">Core</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">05</span>
+                  <h3>WordPress</h3>
+                  <p>Custom builds that stay easy to manage and expand.</p>
+                  <span class="chip">CMS</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">06</span>
+                  <h3>Elementor</h3>
+                  <p>Structured pages, editable by anyone on the team.</p>
+                  <span class="chip">CMS</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">07</span>
+                  <h3>Divi</h3>
+                  <p>Polished layouts at speed, without sacrificing quality.</p>
+                  <span class="chip">CMS</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">08</span>
+                  <h3>PHP — Basics</h3>
+                  <p>Custom WordPress functionality and backend tweaks.</p>
+                  <span class="chip">CMS</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">09</span>
+                  <h3>Shopify</h3>
+                  <p>Storefronts that load fast and sell well.</p>
+                  <span class="chip">E-commerce</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">10</span>
+                  <h3>Liquid</h3>
+                  <p>Templating for custom Shopify themes.</p>
+                  <span class="chip chip--learning">Learning</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">11</span>
+                  <h3>Shopify Theme Dev</h3>
+                  <p>Custom-tailored e-commerce experiences.</p>
+                  <span class="chip chip--learning">Learning</span>
+                </article>
+                <article class="skill tilt" data-tilt>
+                  <span class="skill-idx mono">12</span>
+                  <h3>Three.js &amp; GSAP</h3>
+                  <p>WebGL scenes and scroll-driven motion — as you can see.</p>
+                  <span class="chip chip--learning">Exploring</span>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ JOURNEY ============ -->
+          <section class="section" id="journey">
+            <div class="container">
+              <header class="section-head" data-reveal>
+                <p class="section-label mono"><span class="section-num">03</span>Journey</p>
+                <h2 class="section-title">The road <em>so far</em>.</h2>
+              </header>
+
+              <ol class="timeline">
+                <li class="tl-item" data-reveal>
+                  <div class="tl-meta">
+                    <span class="tl-date mono">Jul 2026 — Present</span>
+                    <span class="chip chip--current">Current</span>
+                  </div>
+                  <div class="tl-body">
+                    <h3>Shopify &amp; WordPress Developer</h3>
+                    <span class="tl-org mono">ShopiScouts</span>
+                    <p>
+                      Building e-commerce storefronts and WordPress sites — theme
+                      customisation, Liquid templates, and frontend feature work.
+                    </p>
+                  </div>
+                </li>
+                <li class="tl-item" data-reveal>
+                  <div class="tl-meta">
+                    <span class="tl-date mono">Aug 2025 — Jul 2026</span>
+                  </div>
+                  <div class="tl-body">
+                    <h3>Frontend &amp; WordPress Developer</h3>
+                    <span class="tl-org mono">Getz Business Technology</span>
+                    <p>
+                      Responsive frontend development, WordPress customisation, UI
+                      implementation and performance-focused builds.
+                    </p>
+                  </div>
+                </li>
+                <li class="tl-item" data-reveal>
+                  <div class="tl-meta">
+                    <span class="tl-date mono">Apr 2025 — Jul 2025</span>
+                  </div>
+                  <div class="tl-body">
+                    <h3>Web Designer Intern</h3>
+                    <span class="tl-org mono">NY Infoway</span>
+                    <p>
+                      Responsive website layouts, frontend design implementation
+                      and modern UI development practices.
+                    </p>
+                  </div>
+                </li>
+                <li class="tl-item" data-reveal>
+                  <div class="tl-meta">
+                    <span class="tl-date mono">May 2025</span>
+                  </div>
+                  <div class="tl-body">
+                    <h3>BCA Graduation</h3>
+                    <span class="tl-org mono">CGPA 8.44</span>
+                    <p>
+                      Bachelor of Computer Applications — a strong foundation in
+                      programming, web technologies and software development.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- ============ WORK ============ -->
+          <section class="section" id="work">
+            <div class="container">
+              <header class="section-head" data-reveal>
+                <p class="section-label mono"><span class="section-num">04</span>Work</p>
+                <h2 class="section-title">Selected <em>work</em>.</h2>
+                <p class="section-sub">Client projects designed &amp; developed end-to-end.</p>
+              </header>
+
+              <ul class="work-list">
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://dharmengineering.com/" target="_blank" rel="noopener" data-title="Dharm Engineering" data-palette="0">
+                    <span class="work-num mono">01</span>
+                    <span class="work-main">
+                      <span class="work-title">Dharm Engineering</span>
+                      <span class="work-desc">Professional business website — clean layout, responsive structure, user-friendly experience.</span>
+                    </span>
+                    <span class="work-tags mono"><span>WordPress</span><span>Responsive</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://greevos.com/" target="_blank" rel="noopener" data-title="Greevos" data-palette="1">
+                    <span class="work-num mono">02</span>
+                    <span class="work-main">
+                      <span class="work-title">Greevos</span>
+                      <span class="work-desc">Marketing-focused website with a responsive, brand-oriented interface.</span>
+                    </span>
+                    <span class="work-tags mono"><span>WordPress</span><span>Branding</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://radhecon.com/" target="_blank" rel="noopener" data-title="Radhecon" data-palette="2">
+                    <span class="work-num mono">03</span>
+                    <span class="work-main">
+                      <span class="work-title">Radhecon</span>
+                      <span class="work-desc">Corporate site for Radhe Construction, an EPC &amp; infrastructure company in Rajkot.</span>
+                    </span>
+                    <span class="work-tags mono"><span>Corporate</span><span>Responsive</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://www.rma.org.in/" target="_blank" rel="noopener" data-title="RMA" data-palette="3">
+                    <span class="work-num mono">04</span>
+                    <span class="work-main">
+                      <span class="work-title">RMA</span>
+                      <span class="work-desc">Modern responsive website for Rajkot Management Association.</span>
+                    </span>
+                    <span class="work-tags mono"><span>Organization</span><span>Responsive</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://www.shreesatyanarayanmandir.org/" target="_blank" rel="noopener" data-title="Shree Satyanarayan Mandir" data-palette="4">
+                    <span class="work-num mono">05</span>
+                    <span class="work-main">
+                      <span class="work-title">Shree Satyanarayan Mandir</span>
+                      <span class="work-desc">Informational website — simple, clean and responsive by design.</span>
+                    </span>
+                    <span class="work-tags mono"><span>WordPress</span><span>Informational</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://theonefitnesszone.com/" target="_blank" rel="noopener" data-title="The One Fitness Zone" data-palette="5">
+                    <span class="work-num mono">06</span>
+                    <span class="work-main">
+                      <span class="work-title">The One Fitness Zone</span>
+                      <span class="work-desc">Services and facilities for a Rajkot fitness centre, in a clean responsive layout.</span>
+                    </span>
+                    <span class="work-tags mono"><span>Business</span><span>Responsive</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li class="work-row" data-reveal>
+                  <a class="work-link" href="https://mightyinc.in/" target="_blank" rel="noopener" data-title="Mighty Inc." data-palette="6">
+                    <span class="work-num mono">07</span>
+                    <span class="work-main">
+                      <span class="work-title">Mighty Inc.</span>
+                      <span class="work-desc">Sleek Divi 5 build with strong branding and smooth responsive interactions.</span>
+                    </span>
+                    <span class="work-tags mono"><span>Divi 5</span><span>Branding</span></span>
+                    <span class="work-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              </ul>
+
+              <p class="work-more mono" data-reveal>
+                More experiments on
+                <a href="https://github.com/akhilpatel019" target="_blank" rel="noopener">GitHub ↗</a>
+              </p>
+            </div>
+          </section>
+
+          <!-- ============ CONTACT ============ -->
+          <section class="section section--contact" id="contact">
+            <div class="container">
+              <header class="section-head" data-reveal>
+                <p class="section-label mono"><span class="section-num">05</span>Contact</p>
+                <h2 class="section-title">Let's build something <em>worth shipping</em>.</h2>
+                <p class="section-sub">
+                  Have a project in mind, or just want to say hi? My inbox is always open.
+                </p>
+              </header>
+
+              <a class="contact-mail magnetic" href="mailto:akhilpatel99097@gmail.com" data-reveal>
+                akhilpatel99097<span class="at">@</span>gmail.com
+                <span class="contact-mail-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <div class="contact-meta" data-reveal-stagger>
+                <a class="contact-card tilt" data-tilt href="tel:+919909726433">
+                  <span class="mono contact-card-label">Phone</span>
+                  <span>+91 99097 26433</span>
+                </a>
+                <div class="contact-card tilt" data-tilt>
+                  <span class="mono contact-card-label">Location</span>
+                  <span>Rajkot, Gujarat — India</span>
+                </div>
+                <a class="contact-card tilt" data-tilt href="https://github.com/akhilpatel019" target="_blank" rel="noopener">
+                  <span class="mono contact-card-label">GitHub</span>
+                  <span>@akhilpatel019 ↗</span>
+                </a>
+                <a class="contact-card tilt" data-tilt href="https://canva.link/8o2vf8k4jli3kq1" target="_blank" rel="noopener">
+                  <span class="mono contact-card-label">Resume</span>
+                  <span>View CV ↗</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer">
+          <div class="container footer-inner">
+            <p class="mono">© <span id="year">2026</span> Akhil Patel — Portfolio 2.0</p>
+            <p class="mono footer-built">Built with Vite · Three.js · GSAP</p>
+            <a class="mono to-top" href="#home">Back to top ↑</a>
+          </div>
+        </footer>
       </div>
-    </footer>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
