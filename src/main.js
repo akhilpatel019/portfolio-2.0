@@ -1,4 +1,4 @@
-import './style.css'
+// (styles are loaded via <link> in index.html for styled no-JS first paint)
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
