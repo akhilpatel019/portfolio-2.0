@@ -56,14 +56,19 @@
     <div class="cursor-dot" aria-hidden="true"></div>
     <div class="cursor-ring" aria-hidden="true"></div>
 
-    <!-- Preloader: three slats + counter -->
+    <!-- Preloader: portrait teaser + counter, panels wipe -->
     <div class="preloader" aria-hidden="true">
-      <div class="preloader__slats">
-        <span class="slat"></span><span class="slat"></span><span class="slat"></span>
+      <div class="pl-panels">
+        <span class="pl-panel pl-panel--l"></span>
+        <span class="pl-panel pl-panel--r"></span>
       </div>
-      <div class="preloader__inner">
-        <p class="preloader__label">AKHIL PATEL — PORTFOLIO 2.0</p>
+      <div class="preloader__stage">
+        <figure class="preloader__portrait">
+          <img src="/images/akhil-hero.webp" alt="" width="1000" height="1000" />
+        </figure>
+        <p class="preloader__label mono">AKHIL PATEL</p>
         <p class="preloader__num">000</p>
+        <span class="preloader__line"><i></i></span>
       </div>
     </div>
 
@@ -79,8 +84,10 @@
           <a href="#contact">Contact</a>
         </nav>
         <div class="nav-right">
-          <span class="nav-clock mono" id="nav-clock" aria-label="Local time in Rajkot">--:-- IST</span>
-          <a class="btn btn--solid btn--sm nav-cta magnetic" href="#contact">Let's Talk</a>
+          <a class="btn btn--solid btn--sm nav-cta magnetic" href="#contact">
+            <span class="btn__label"><span class="btn__text">Let's Talk</span><span class="btn__text" aria-hidden="true">Let's Talk</span></span>
+            <span class="btn__icon" aria-hidden="true">→</span>
+          </a>
           <button class="burger" type="button" aria-label="Toggle menu" aria-expanded="false">
             <span></span><span></span>
           </button>
@@ -121,37 +128,50 @@
             <canvas id="hero-shader" aria-hidden="true"></canvas>
             <div class="hero-veil" aria-hidden="true"></div>
 
-            <div class="container hero-content">
-              <p class="hero-kicker mono">
-                <span>// Folio 2.0 — Rajkot, India</span>
-                <span class="kicker-clock" id="hero-clock">· --:-- IST</span>
-              </p>
+            <div class="container hero-grid">
+              <div class="hero-left">
+                <p class="hero-greet mono"><span id="greet-text">Good evening ✨</span> — I'm</p>
 
-              <h1 class="hero-name" aria-label="Akhil Patel">
-                <span class="line" aria-hidden="true"><span class="line-inner"
-                  ><span class="char">A</span><span class="char">K</span><span class="char">H</span><span class="char">I</span><span class="char">L</span></span></span>
-                <span class="line line--outline" aria-hidden="true"><span class="line-inner"
-                  ><span class="char">P</span><span class="char">A</span><span class="char">T</span><span class="char">E</span><span class="char">L</span><span class="char char--accent">.</span></span></span>
-              </h1>
+                <h1 class="hero-name" aria-label="Akhil Patel">
+                  <span class="line" aria-hidden="true"><span class="line-inner"
+                    ><span class="char">A</span><span class="char">K</span><span class="char">H</span><span class="char">I</span><span class="char">L</span></span></span>
+                  <span class="line line--outline" aria-hidden="true"><span class="line-inner"
+                    ><span class="char">P</span><span class="char">A</span><span class="char">T</span><span class="char">E</span><span class="char">L</span><span class="char char--accent">.</span></span></span>
+                </h1>
 
-              <div class="hero-row">
-                <div class="hero-row-left">
-                  <p class="hero-role mono">
-                    <span class="role-prefix">&gt;</span>
-                    <span id="role-text">Frontend Developer</span>
-                  </p>
-                  <p class="hero-copy">
-                    I design &amp; build websites that load fast and feel good to
-                    use — WordPress, Shopify and hand-written frontends for real
-                    businesses across Gujarat. Currently crafting storefronts at
-                    ShopiScouts.
-                  </p>
-                  <div class="hero-cta">
-                    <a class="btn btn--solid magnetic shine" href="#work">See the work <span aria-hidden="true">↓</span></a>
-                    <a class="btn btn--ghost magnetic" href="#contact">Get in touch</a>
-                  </div>
+                <p class="hero-role mono">
+                  <span class="role-prefix">&gt;</span>
+                  <span id="role-text">Frontend Developer</span>
+                </p>
+                <p class="hero-copy">
+                  I design &amp; build websites that load fast and feel good to
+                  use — WordPress, Shopify and hand-written frontends for real
+                  businesses across Gujarat. Currently crafting storefronts at
+                  ShopiScouts.
+                </p>
+                <div class="hero-cta">
+                  <a class="btn btn--solid magnetic shine" href="#work">
+                    <span class="btn__label"><span class="btn__text">See the work</span><span class="btn__text" aria-hidden="true">See the work</span></span>
+                    <span class="btn__icon" aria-hidden="true">↓</span>
+                  </a>
+                  <a class="btn btn--ghost magnetic" href="#contact">
+                    <span class="btn__label"><span class="btn__text">Get in touch</span><span class="btn__text" aria-hidden="true">Get in touch</span></span>
+                    <span class="btn__icon" aria-hidden="true">→</span>
+                  </a>
                 </div>
+              </div>
 
+              <div class="hero-right">
+                <figure class="hero-portrait" id="hero-portrait">
+                  <img
+                    src="/images/akhil-hero.webp"
+                    alt="Portrait of Akhil Patel in a field of yellow flowers"
+                    width="1000"
+                    height="1000"
+                    fetchpriority="high"
+                  />
+                </figure>
+                <span class="hero-sticker mono" aria-hidden="true">Rajkot → Remote ✦</span>
                 <a class="hero-badge" href="#about" aria-label="Scroll down to the About section">
                   <svg viewBox="0 0 100 100" aria-hidden="true">
                     <defs>
@@ -167,7 +187,7 @@
             </div>
 
             <div class="container hero-foot">
-              <span class="hero-foot-item mono">Based in Rajkot — IST</span>
+              <span class="hero-foot-item mono">Rajkot, Gujarat — India</span>
               <span class="hero-foot-item availability mono">
                 <span class="dot" aria-hidden="true"></span> Available for new projects
               </span>
