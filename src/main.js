@@ -19,31 +19,38 @@ if (shaderCanvas) {
   import('./hero-shader.js')
     .then(({ initHeroShader }) => initHeroShader(shaderCanvas))
     .catch(() => {
-      shaderCanvas.style.display = 'none' // CSS gradient veil remains
+      shaderCanvas.style.display = 'none'
     })
 }
 
 /* ----------------------------------------------------------------
-   Live Rajkot clock (header + hero kicker)
+   Time-based greeting (IST — the timezone we actually live in)
 ---------------------------------------------------------------- */
-const navClock = document.getElementById('nav-clock')
-const heroClock = document.getElementById('hero-clock')
-function tickClock() {
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date())
-  const str = `${time} IST`
-  if (navClock) navClock.textContent = str
-  if (heroClock) heroClock.textContent = `· ${str}`
+const greetEl = document.getElementById('greet-text')
+function greetingFor(hour) {
+  if (hour >= 5 && hour < 12) return 'Good morning ☀️'
+  if (hour >= 12 && hour < 17) return 'Good afternoon 🌤️'
+  if (hour >= 17 && hour < 21) return 'Good evening ✨'
+  return 'Up late? 🌙'
 }
-tickClock()
-setInterval(tickClock, 30000)
+if (greetEl) {
+  try {
+    const istHour = parseInt(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        hour12: false,
+      }).format(new Date()),
+      10
+    )
+    greetEl.textContent = greetingFor(istHour)
+  } catch {
+    greetEl.textContent = greetingFor(new Date().getHours())
+  }
+}
 
 /* ----------------------------------------------------------------
-   Rotating hero role — scramble/decode (non-reduced only)
+   Rotating hero role — scramble/decode
 ---------------------------------------------------------------- */
 const ROLES = ['Frontend Developer', 'WordPress Developer', 'Shopify Developer', 'From Rajkot, India']
 const roleEl = document.getElementById('role-text')
@@ -54,11 +61,7 @@ function nextRole() {
   roleIdx = (roleIdx + 1) % ROLES.length
   gsap.to(roleEl, {
     duration: 0.9,
-    scrambleText: {
-      text: ROLES[roleIdx],
-      chars: 'upperCase',
-      speed: 0.9,
-    },
+    scrambleText: { text: ROLES[roleIdx], chars: 'upperCase', speed: 0.9 },
     ease: 'none',
   })
 }
@@ -80,10 +83,11 @@ if (reduced) {
    MOTION CONTEXT
 ================================================================ */
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-  /* ---------- preloader: counter → slat wipe ---------- */
+  /* ---------- preloader: portrait teaser → panel wipe ---------- */
   const preloader = document.querySelector('.preloader')
   const preNum = document.querySelector('.preloader__num')
-  const slats = gsap.utils.toArray('.slat')
+  const preLine = document.querySelector('.preloader__line i')
+  const preImg = document.querySelector('.preloader__portrait img')
   document.documentElement.classList.add('is-locked')
 
   const counter = { v: 0 }
@@ -91,36 +95,48 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 
   tl.to(counter, {
     v: 100,
-    duration: 1.05,
+    duration: 1.0,
     ease: 'power2.inOut',
     onUpdate: () => {
       if (preNum) preNum.textContent = String(Math.round(counter.v)).padStart(3, '0')
     },
   })
-    .to('.preloader__inner', { autoAlpha: 0, y: -20, duration: 0.35 }, '+=0.1')
-    .to(slats, { yPercent: -101, duration: 0.85, ease: 'power4.inOut', stagger: 0.09 }, '-=0.1')
+    .to(preLine, { scaleX: 1, duration: 1.0, ease: 'power2.inOut' }, 0)
+    /* photo comes alive as the count finishes */
+    .to(preImg, { filter: 'grayscale(0%) contrast(1)', scale: 1.06, duration: 0.55, ease: 'power2.out' }, '-=0.35')
+    .to('.preloader__stage', { autoAlpha: 0, y: -24, duration: 0.4 }, '+=0.1')
+    /* panels fly apart in opposite directions */
+    .to('.pl-panel--l', { xPercent: -101, duration: 0.8, ease: 'power4.inOut' }, '-=0.05')
+    .to('.pl-panel--r', { xPercent: 101, duration: 0.8, ease: 'power4.inOut' }, '<')
     .add(() => {
       document.documentElement.classList.remove('is-locked')
       if (preloader) preloader.style.display = 'none'
     })
     /* ---------- hero intro ---------- */
-    .from('.hero-kicker', { autoAlpha: 0, y: 18, duration: 0.6 }, '-=0.45')
+    .from('.hero-greet', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.5')
     .from(
       '.hero-name .char',
       { yPercent: 120, rotation: 8, duration: 0.9, ease: 'power3.out', stagger: 0.045 },
-      '-=0.4'
+      '-=0.35'
     )
     .from('.hero-role', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.5')
     .from('.hero-copy', { autoAlpha: 0, y: 20, duration: 0.7 }, '-=0.4')
     .from('.hero-cta .btn', { autoAlpha: 0, y: 18, duration: 0.6, stagger: 0.08 }, '-=0.45')
-    .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -30, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.5')
+    /* portrait wipes up into place, sticker + badge pop after */
+    .from(
+      '.hero-portrait',
+      { clipPath: 'inset(0% 0% 100% 0% round 999px 999px 26px 26px)', y: 50, duration: 1.05, ease: 'power3.inOut' },
+      '-=0.85'
+    )
+    .from('.hero-sticker', { autoAlpha: 0, scale: 0.5, rotation: 30, duration: 0.55, ease: 'back.out(2)' }, '-=0.35')
+    .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -40, duration: 0.7, ease: 'back.out(1.7)' }, '-=0.45')
     .from('.hero-foot', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.5')
     .from('.nav-inner > *', { y: -18, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, '-=0.9')
 
   /* ---------- role scramble cycle ---------- */
   const roleInt = setInterval(nextRole, 2900)
 
-  /* ---------- hero scroll progress → shader dim (all widths) ---------- */
+  /* ---------- hero scroll progress → shader dim ---------- */
   ScrollTrigger.create({
     trigger: '.hero',
     start: 'top top',
@@ -129,7 +145,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       window.dispatchEvent(new CustomEvent('hero:progress', { detail: self.progress })),
   })
 
-  /* ---------- name char ripple (fine pointers only) ---------- */
+  /* ---------- name char ripple (fine pointers) ---------- */
   if (finePointer) {
     const nameEl = document.querySelector('.hero-name')
     const chars = nameEl ? nameEl.querySelectorAll('.char') : []
@@ -151,6 +167,25 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       })
       nameEl.addEventListener('pointerleave', () => {
         gsap.to(chars, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' })
+      })
+    }
+
+    /* ---------- portrait mouse parallax ---------- */
+    const portrait = document.getElementById('hero-portrait')
+    const sticker = document.querySelector('.hero-sticker')
+    if (portrait) {
+      const pX = gsap.quickTo(portrait, 'x', { duration: 0.6, ease: 'power2.out' })
+      const pY = gsap.quickTo(portrait, 'y', { duration: 0.6, ease: 'power2.out' })
+      const pR = gsap.quickTo(portrait, 'rotation', { duration: 0.8, ease: 'power2.out' })
+      const sX = gsap.quickTo(sticker, 'x', { duration: 0.7, ease: 'power2.out' })
+      const hero = document.querySelector('.hero')
+      hero?.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1
+        const ny = (e.clientY / window.innerHeight) * 2 - 1
+        pX(nx * 14)
+        pY(ny * 10)
+        pR(nx * 1.6)
+        sX(nx * -8)
       })
     }
   }
@@ -249,7 +284,6 @@ gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-prefer
     onUpdate: (self) => bar && gsap.set(bar, { scaleX: self.progress }),
   })
 
-  /* marquee velocity */
   const track = document.getElementById('marquee-track')
   ScrollTrigger.create({
     start: 0,
@@ -264,12 +298,8 @@ gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-prefer
         })
       }
     },
-    onScrubComplete: () => {
-      if (track) gsap.to(track, { skewX: 0, duration: 0.4 })
-    },
   })
 
-  /* anchor scrolling */
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const href = a.getAttribute('href')
