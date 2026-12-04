@@ -3,33 +3,68 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollSmoother } from 'gsap/ScrollSmoother'
 import { SplitText } from 'gsap/SplitText'
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText)
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, ScrambleTextPlugin)
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = window.matchMedia('(pointer: fine)').matches
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max)
 
 /* ----------------------------------------------------------------
-   Three.js hero scene — lazy-loaded so the page shell paints first
+   Hero GLSL background — lazy-loaded so the page shell paints first
 ---------------------------------------------------------------- */
-const canvas = document.getElementById('hero-canvas')
-if (canvas) {
-  import('./scene.js')
-    .then(({ initScene }) => initScene(canvas))
+const shaderCanvas = document.getElementById('hero-shader')
+if (shaderCanvas) {
+  import('./hero-shader.js')
+    .then(({ initHeroShader }) => initHeroShader(shaderCanvas))
     .catch(() => {
-      canvas.style.display = 'none' // graceful fallback: CSS gradients remain
+      shaderCanvas.style.display = 'none' // CSS gradient veil remains
     })
 }
 
 /* ----------------------------------------------------------------
-   Shared state
+   Live Rajkot clock (header + hero kicker)
 ---------------------------------------------------------------- */
-let smoother = null
-let marqueeTween = null
-const clamp = (v, min, max) => Math.min(Math.max(v, min), max)
+const navClock = document.getElementById('nav-clock')
+const heroClock = document.getElementById('hero-clock')
+function tickClock() {
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date())
+  const str = `${time} IST`
+  if (navClock) navClock.textContent = str
+  if (heroClock) heroClock.textContent = `· ${str}`
+}
+tickClock()
+setInterval(tickClock, 30000)
+
+/* ----------------------------------------------------------------
+   Rotating hero role — scramble/decode (non-reduced only)
+---------------------------------------------------------------- */
+const ROLES = ['Frontend Developer', 'WordPress Developer', 'Shopify Developer', 'From Rajkot, India']
+const roleEl = document.getElementById('role-text')
+let roleIdx = 0
+
+function nextRole() {
+  if (!roleEl) return
+  roleIdx = (roleIdx + 1) % ROLES.length
+  gsap.to(roleEl, {
+    duration: 0.9,
+    scrambleText: {
+      text: ROLES[roleIdx],
+      chars: 'upperCase',
+      speed: 0.9,
+    },
+    ease: 'none',
+  })
+}
 
 /* ================================================================
-   REDUCED MOTION — set final states, skip everything else
+   REDUCED MOTION — final states only
 ================================================================ */
 if (reduced) {
   document.querySelectorAll('[data-count]').forEach((el) => {
@@ -37,89 +72,88 @@ if (reduced) {
     const decimals = (raw.split('.')[1] || '').length
     el.textContent = parseFloat(raw).toFixed(decimals) + (el.dataset.suffix || '')
   })
+  const pre = document.querySelector('.preloader')
+  if (pre) pre.remove()
 }
 
 /* ================================================================
-   MOTION CONTEXT — preloader, reveals, split text, marquee…
+   MOTION CONTEXT
 ================================================================ */
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-  /* ---------- preloader → hero intro ---------- */
+  /* ---------- preloader: counter → slat wipe ---------- */
   const preloader = document.querySelector('.preloader')
   const preNum = document.querySelector('.preloader__num')
+  const slats = gsap.utils.toArray('.slat')
   document.documentElement.classList.add('is-locked')
 
   const counter = { v: 0 }
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
   tl.to(counter, {
     v: 100,
-    duration: 1,
+    duration: 1.05,
     ease: 'power2.inOut',
     onUpdate: () => {
       if (preNum) preNum.textContent = String(Math.round(counter.v)).padStart(3, '0')
     },
   })
-    .to(preloader, { yPercent: -100, duration: 0.8, ease: 'power3.inOut' }, '+=0.15')
+    .to('.preloader__inner', { autoAlpha: 0, y: -20, duration: 0.35 }, '+=0.1')
+    .to(slats, { yPercent: -101, duration: 0.85, ease: 'power4.inOut', stagger: 0.09 }, '-=0.1')
     .add(() => {
       document.documentElement.classList.remove('is-locked')
       if (preloader) preloader.style.display = 'none'
     })
-    .from('.hero-name .line-inner', { yPercent: 115, duration: 1, stagger: 0.14 })
+    /* ---------- hero intro ---------- */
+    .from('.hero-kicker', { autoAlpha: 0, y: 18, duration: 0.6 }, '-=0.45')
     .from(
-      ['.hero-kicker', '.hero-role', '.hero-copy', '.hero-cta'],
-      { y: 26, autoAlpha: 0, duration: 0.8, stagger: 0.09 },
-      '-=0.6'
+      '.hero-name .char',
+      { yPercent: 120, rotation: 8, duration: 0.9, ease: 'power3.out', stagger: 0.045 },
+      '-=0.4'
     )
-    .from('.hero-foot', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.4')
-    .from('#hero-canvas', { autoAlpha: 0, duration: 1.4, ease: 'power2.out' }, '-=1.1')
-    .from('.nav-inner > *', { y: -18, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, '-=1.0')
+    .from('.hero-role', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.5')
+    .from('.hero-copy', { autoAlpha: 0, y: 20, duration: 0.7 }, '-=0.4')
+    .from('.hero-cta .btn', { autoAlpha: 0, y: 18, duration: 0.6, stagger: 0.08 }, '-=0.45')
+    .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -30, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.5')
+    .from('.hero-foot', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.5')
+    .from('.nav-inner > *', { y: -18, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, '-=0.9')
 
-  /* ---------- rotating hero role ---------- */
-  const roles = ['Frontend Developer', 'WordPress Developer', 'Shopify Developer']
-  const roleEl = document.getElementById('role-text')
-  let roleIdx = 0
-  const roleInt = setInterval(() => {
-    roleIdx = (roleIdx + 1) % roles.length
-    gsap.to(roleEl, {
-      yPercent: -115,
-      opacity: 0,
-      duration: 0.28,
-      ease: 'power2.in',
-      onComplete: () => {
-        roleEl.textContent = roles[roleIdx]
-        gsap.fromTo(
-          roleEl,
-          { yPercent: 115, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.34, ease: 'power2.out' }
-        )
-      },
-    })
-  }, 2600)
+  /* ---------- role scramble cycle ---------- */
+  const roleInt = setInterval(nextRole, 2900)
 
-  /* ---------- section heads: label + split-text title + sub ---------- */
-  gsap.utils.toArray('.section-head').forEach((head) => {
-    head.removeAttribute('data-reveal') // handled here, not by the generic reveal
-    const label = head.querySelector('.section-label')
-    const sub = head.querySelector('.section-sub')
-    const title = head.querySelector('.section-title')
-
-    const tlh = gsap.timeline({
-      scrollTrigger: { trigger: head, start: 'top 85%', once: true },
-    })
-    if (label) tlh.from(label, { y: 24, autoAlpha: 0, duration: 0.6 })
-    if (title) {
-      try {
-        const split = SplitText.create(title, { type: 'words,chars', mask: 'chars' })
-        tlh.from(
-          split.chars,
-          { yPercent: 115, duration: 0.7, stagger: 0.016, ease: 'power3.out' },
-          label ? '-=0.35' : 0
-        )
-      } catch {
-        tlh.from(title, { y: 30, autoAlpha: 0, duration: 0.7 }, '-=0.3')
-      }
-    }
-    if (sub) tlh.from(sub, { y: 18, autoAlpha: 0, duration: 0.6 }, '-=0.4')
+  /* ---------- hero scroll progress → shader dim (all widths) ---------- */
+  ScrollTrigger.create({
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom top',
+    onUpdate: (self) =>
+      window.dispatchEvent(new CustomEvent('hero:progress', { detail: self.progress })),
   })
+
+  /* ---------- name char ripple (fine pointers only) ---------- */
+  if (finePointer) {
+    const nameEl = document.querySelector('.hero-name')
+    const chars = nameEl ? nameEl.querySelectorAll('.char') : []
+    if (nameEl && chars.length) {
+      let raf = null
+      let mx = 0
+      const applyWave = () => {
+        raf = null
+        chars.forEach((ch) => {
+          const r = ch.getBoundingClientRect()
+          const d = Math.abs(mx - (r.left + r.width / 2))
+          const lift = Math.exp(-(d * d) / (2 * 120 * 120)) * -16
+          gsap.to(ch, { y: lift, duration: 0.3, overwrite: 'auto', ease: 'power2.out' })
+        })
+      }
+      nameEl.addEventListener('pointermove', (e) => {
+        mx = e.clientX
+        if (!raf) raf = requestAnimationFrame(applyWave)
+      })
+      nameEl.addEventListener('pointerleave', () => {
+        gsap.to(chars, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' })
+      })
+    }
+  }
 
   /* ---------- generic scroll reveals ---------- */
   gsap.utils.toArray('[data-reveal]').forEach((el) => {
@@ -142,11 +176,36 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     })
   })
 
-  /* ---------- marquee (GSAP-driven; desktop adds velocity below) ---------- */
+  /* ---------- section heads: split-text titles ---------- */
+  gsap.utils.toArray('.section-head').forEach((head) => {
+    head.removeAttribute('data-reveal')
+    const label = head.querySelector('.section-label')
+    const sub = head.querySelector('.section-sub')
+    const title = head.querySelector('.section-title')
+    const tlh = gsap.timeline({
+      scrollTrigger: { trigger: head, start: 'top 85%', once: true },
+    })
+    if (label) tlh.from(label, { y: 24, autoAlpha: 0, duration: 0.6 })
+    if (title) {
+      try {
+        const split = SplitText.create(title, { type: 'words,chars', mask: 'chars' })
+        tlh.from(
+          split.chars,
+          { yPercent: 115, duration: 0.7, stagger: 0.016, ease: 'power3.out' },
+          label ? '-=0.35' : 0
+        )
+      } catch {
+        tlh.from(title, { y: 30, autoAlpha: 0, duration: 0.7 }, '-=0.3')
+      }
+    }
+    if (sub) tlh.from(sub, { y: 18, autoAlpha: 0, duration: 0.6 }, '-=0.4')
+  })
+
+  /* ---------- marquee ---------- */
   const track = document.getElementById('marquee-track')
-  if (track) {
-    marqueeTween = gsap.to(track, { xPercent: -50, ease: 'none', duration: 26, repeat: -1 })
-  }
+  const marqueeTween = track
+    ? gsap.to(track, { xPercent: -50, ease: 'none', duration: 26, repeat: -1 })
+    : null
 
   /* ---------- stat counters ---------- */
   document.querySelectorAll('[data-count]').forEach((el) => {
@@ -168,15 +227,14 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 
   return () => {
     clearInterval(roleInt)
-    marqueeTween = null
   }
 })
 
 /* ================================================================
-   DESKTOP CONTEXT — ScrollSmoother, hero scroll events, velocity
+   DESKTOP CONTEXT — smoother, progress, velocity, anchors
 ================================================================ */
 gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
-  smoother = ScrollSmoother.create({
+  const smoother = ScrollSmoother.create({
     wrapper: '#smooth-wrapper',
     content: '#smooth-content',
     smooth: 1.15,
@@ -184,7 +242,6 @@ gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-prefer
     smoothTouch: 0,
   })
 
-  /* progress bar */
   const bar = document.querySelector('.progress-bar')
   ScrollTrigger.create({
     start: 0,
@@ -192,31 +249,27 @@ gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-prefer
     onUpdate: (self) => bar && gsap.set(bar, { scaleX: self.progress }),
   })
 
-  /* hero progress → scene camera dive */
+  /* marquee velocity */
+  const track = document.getElementById('marquee-track')
   ScrollTrigger.create({
-    trigger: '.hero',
-    start: 'top top',
-    end: 'bottom top',
-    onUpdate: (self) =>
-      window.dispatchEvent(new CustomEvent('hero:progress', { detail: self.progress })),
+    start: 0,
+    end: 'max',
+    onUpdate: (self) => {
+      const v = self.getVelocity()
+      if (track) {
+        gsap.to(track, {
+          skewX: clamp(v / 260, -7, 7),
+          duration: 0.3,
+          overwrite: 'auto',
+        })
+      }
+    },
+    onScrubComplete: () => {
+      if (track) gsap.to(track, { skewX: 0, duration: 0.4 })
+    },
   })
 
-  /* marquee reacts to scroll velocity */
-  const onVel = (self) => {
-    const v = self.getVelocity()
-    if (marqueeTween) marqueeTween.timeScale(1 + Math.min(Math.abs(v) / 800, 3.5))
-    gsap.to('#marquee-track', {
-      skewX: clamp(v / 260, -7, 7),
-      duration: 0.3,
-      overwrite: 'auto',
-    })
-  }
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: onVel })
-
-  /* smooth anchor scrolling */
-  const scrollTo = (target) => {
-    if (smoother) smoother.scrollTo(target, true, 'top top-=90')
-  }
+  /* anchor scrolling */
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const href = a.getAttribute('href')
@@ -226,14 +279,11 @@ gsap.matchMedia().add('(min-width: 861px) and (prefers-reduced-motion: no-prefer
       document.documentElement.classList.remove('is-locked')
       document.querySelector('.burger')?.setAttribute('aria-expanded', 'false')
       document.querySelector('.mobile-menu')?.setAttribute('aria-hidden', 'true')
-      scrollTo(href === '#home' ? 0 : href)
+      smoother.scrollTo(href === '#home' ? 0 : href, true, 'top top-=90')
     })
   })
 
-  return () => {
-    smoother?.kill()
-    smoother = null
-  }
+  return () => smoother.kill()
 })
 
 /* ================================================================
@@ -351,12 +401,29 @@ gsap.matchMedia().add('(pointer: fine) and (prefers-reduced-motion: no-preferenc
 })
 
 /* ================================================================
-   Nav: scrolled state + scrollspy + mobile menu (all contexts)
+   NAV — scrolled state, smart hide/show, scrollspy, mobile menu
 ================================================================ */
 const nav = document.querySelector('.nav')
-const onNavScroll = () => nav && nav.classList.toggle('is-scrolled', window.scrollY > 40)
-onNavScroll()
-window.addEventListener('scroll', onNavScroll, { passive: true })
+let lastScroll = window.scrollY
+let navVisible = true
+
+function updateNav() {
+  const y = window.scrollY
+  if (nav) nav.classList.toggle('is-scrolled', y > 40)
+
+  if (!document.body.classList.contains('nav-open')) {
+    if (y > 160 && y > lastScroll + 6 && navVisible) {
+      navVisible = false
+      nav?.classList.add('is-hidden')
+    } else if ((y < lastScroll - 6 || y < 160) && !navVisible) {
+      navVisible = true
+      nav?.classList.remove('is-hidden')
+    }
+  }
+  lastScroll = y
+}
+updateNav()
+window.addEventListener('scroll', updateNav, { passive: true })
 
 const setActive = (id) => {
   document.querySelectorAll('.nav-links a').forEach((a) => {
@@ -379,6 +446,7 @@ if (burger && mobileMenu) {
     burger.setAttribute('aria-expanded', String(open))
     mobileMenu.setAttribute('aria-hidden', String(!open))
     document.documentElement.classList.toggle('is-locked', open)
+    if (open) nav?.classList.remove('is-hidden')
   }
   burger.addEventListener('click', () => toggle(!document.body.classList.contains('nav-open')))
   mobileMenu.querySelectorAll('a').forEach((a, i) => {
