@@ -56,8 +56,11 @@
     <div class="cursor-dot" aria-hidden="true"></div>
     <div class="cursor-ring" aria-hidden="true"></div>
 
-    <!-- Preloader -->
+    <!-- Preloader: three slats + counter -->
     <div class="preloader" aria-hidden="true">
+      <div class="preloader__slats">
+        <span class="slat"></span><span class="slat"></span><span class="slat"></span>
+      </div>
       <div class="preloader__inner">
         <p class="preloader__label">AKHIL PATEL — PORTFOLIO 2.0</p>
         <p class="preloader__num">000</p>
@@ -67,7 +70,7 @@
     <!-- Nav -->
     <header class="nav" id="top">
       <div class="container nav-inner">
-        <a class="logo" href="#home">AP<span class="logo-dot">.</span></a>
+        <a class="logo" href="#home" aria-label="Akhil Patel — home">AP<span class="logo-dot">.</span></a>
         <nav class="nav-links" aria-label="Primary">
           <a href="#about">About</a>
           <a href="#skills">Skills</a>
@@ -75,10 +78,13 @@
           <a href="#work">Work</a>
           <a href="#contact">Contact</a>
         </nav>
-        <a class="btn btn--solid btn--sm nav-cta" href="#contact">Let's Talk</a>
-        <button class="burger" type="button" aria-label="Toggle menu" aria-expanded="false">
-          <span></span><span></span>
-        </button>
+        <div class="nav-right">
+          <span class="nav-clock mono" id="nav-clock" aria-label="Local time in Rajkot">--:-- IST</span>
+          <a class="btn btn--solid btn--sm nav-cta magnetic" href="#contact">Let's Talk</a>
+          <button class="burger" type="button" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -112,33 +118,56 @@
         <main>
           <!-- ============ HERO ============ -->
           <section class="hero" id="home">
-            <canvas id="hero-canvas" aria-hidden="true"></canvas>
-            <div class="hero-glow" data-speed="0.85" aria-hidden="true"></div>
-            <div class="hero-grid-lines" data-speed="0.9" aria-hidden="true"></div>
+            <canvas id="hero-shader" aria-hidden="true"></canvas>
+            <div class="hero-veil" aria-hidden="true"></div>
 
             <div class="container hero-content">
-              <p class="hero-kicker mono">// Portfolio 2.0 — Rajkot, India</p>
-              <h1 class="hero-name">
-                <span class="line"><span class="line-inner">Akhil</span></span>
-                <span class="line"><span class="line-inner outline">Patel<span class="name-dot">.</span></span></span>
+              <p class="hero-kicker mono">
+                <span>// Folio 2.0 — Rajkot, India</span>
+                <span class="kicker-clock" id="hero-clock">· --:-- IST</span>
+              </p>
+
+              <h1 class="hero-name" aria-label="Akhil Patel">
+                <span class="line" aria-hidden="true"><span class="line-inner"
+                  ><span class="char">A</span><span class="char">K</span><span class="char">H</span><span class="char">I</span><span class="char">L</span></span></span>
+                <span class="line line--outline" aria-hidden="true"><span class="line-inner"
+                  ><span class="char">P</span><span class="char">A</span><span class="char">T</span><span class="char">E</span><span class="char">L</span><span class="char char--accent">.</span></span></span>
               </h1>
-              <p class="hero-role mono">
-                <span class="role-prefix">&gt;</span>
-                <span class="role-mask"><span id="role-text">Frontend Developer</span></span>
-              </p>
-              <p class="hero-copy">
-                I build fast, responsive, user-first websites — from pixel-perfect
-                frontends to full WordPress &amp; Shopify builds. Clean code, smooth
-                interactions, experiences that feel effortless.
-              </p>
-              <div class="hero-cta">
-                <a class="btn btn--solid magnetic shine" href="#work">View Work <span aria-hidden="true">↓</span></a>
-                <a class="btn btn--ghost magnetic" href="#contact">Get in Touch</a>
+
+              <div class="hero-row">
+                <div class="hero-row-left">
+                  <p class="hero-role mono">
+                    <span class="role-prefix">&gt;</span>
+                    <span id="role-text">Frontend Developer</span>
+                  </p>
+                  <p class="hero-copy">
+                    I design &amp; build websites that load fast and feel good to
+                    use — WordPress, Shopify and hand-written frontends for real
+                    businesses across Gujarat. Currently crafting storefronts at
+                    ShopiScouts.
+                  </p>
+                  <div class="hero-cta">
+                    <a class="btn btn--solid magnetic shine" href="#work">See the work <span aria-hidden="true">↓</span></a>
+                    <a class="btn btn--ghost magnetic" href="#contact">Get in touch</a>
+                  </div>
+                </div>
+
+                <a class="hero-badge" href="#about" aria-label="Scroll down to the About section">
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <defs>
+                      <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+                    </defs>
+                    <text class="badge-text">
+                      <textPath href="#badge-circle">OPEN FOR WORK • FREELANCE • PROJECTS •&#160;</textPath>
+                    </text>
+                  </svg>
+                  <span class="badge-arrow" aria-hidden="true">↓</span>
+                </a>
               </div>
             </div>
 
             <div class="container hero-foot">
-              <span class="hero-foot-item mono">Based in Rajkot, Gujarat — IN</span>
+              <span class="hero-foot-item mono">Based in Rajkot — IST</span>
               <span class="hero-foot-item availability mono">
                 <span class="dot" aria-hidden="true"></span> Available for new projects
               </span>
