@@ -127,20 +127,7 @@
           <section class="hero" id="home">
             <canvas id="hero-shader" aria-hidden="true"></canvas>
 
-            <!-- full-bleed portrait, right side -->
-            <div class="hero-media" id="hero-media">
-              <img
-                src="/images/akhil-hero.webp"
-                alt="Portrait of Akhil Patel in a field of yellow flowers"
-                width="1000"
-                height="1000"
-                fetchpriority="high"
-              />
-              <div class="hero-media-tint" aria-hidden="true"></div>
-            </div>
-            <div class="hero-veil" aria-hidden="true"></div>
-
-            <div class="container hero-content">
+            <div class="hero-split">
               <div class="hero-left">
                 <p class="hero-greet mono"><span id="greet-text">Good evening ✨</span> — I'm</p>
 
@@ -170,26 +157,44 @@
                     <span class="btn__icon" aria-hidden="true">→</span>
                   </a>
                 </div>
+
+                <div class="hero-foot">
+                  <span class="hero-foot-item availability mono">
+                    <span class="dot" aria-hidden="true"></span> Available for new projects
+                  </span>
+                  <span class="hero-foot-item scroll-cue mono">Scroll <span class="cue-arrow" aria-hidden="true">↓</span></span>
+                </div>
               </div>
-            </div>
 
-            <a class="hero-badge" href="#about" aria-label="Scroll down to the About section">
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <defs>
-                  <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-                </defs>
-                <text class="badge-text">
-                  <textPath href="#badge-circle">OPEN FOR WORK • FREELANCE • PROJECTS •&#160;</textPath>
-                </text>
-              </svg>
-              <span class="badge-arrow" aria-hidden="true">↓</span>
-            </a>
+              <div class="hero-media" id="hero-media">
+                <img
+                  src="/images/akhil-hero.webp"
+                  alt="Portrait of Akhil Patel in a field of yellow flowers"
+                  width="1000"
+                  height="1000"
+                  fetchpriority="high"
+                />
+                <div class="hero-media-tint" aria-hidden="true"></div>
 
-            <div class="container hero-foot">
-              <span class="hero-foot-item availability mono">
-                <span class="dot" aria-hidden="true"></span> Available for new projects
-              </span>
-              <span class="hero-foot-item scroll-cue mono">Scroll <span class="cue-arrow" aria-hidden="true">↓</span></span>
+                <div class="seam-strip" aria-hidden="true">
+                  <div class="seam-track">
+                    <span>FRONTEND</span><i>✦</i><span>WORDPRESS</span><i>✦</i><span>SHOPIFY</span><i>✦</i><span>ELEMENTOR</span><i>✦</i><span>DIVI</span><i>✦</i><span>LIQUID</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i>
+                    <span>FRONTEND</span><i>✦</i><span>WORDPRESS</span><i>✦</i><span>SHOPIFY</span><i>✦</i><span>ELEMENTOR</span><i>✦</i><span>DIVI</span><i>✦</i><span>LIQUID</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i>
+                  </div>
+                </div>
+
+                <a class="hero-badge" href="#about" aria-label="Scroll down to the About section">
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <defs>
+                      <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+                    </defs>
+                    <text class="badge-text">
+                      <textPath href="#badge-circle">OPEN FOR WORK • FREELANCE • PROJECTS •&#160;</textPath>
+                    </text>
+                  </svg>
+                  <span class="badge-arrow" aria-hidden="true">↓</span>
+                </a>
+              </div>
             </div>
           </section>
 
