@@ -91,8 +91,11 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   const plWord = document.getElementById('pl-word')
   document.documentElement.classList.add('is-locked')
 
-  /* cycle greetings — ends on a Gujarati namaste */
-  const WORDS = ['HELLO', 'નમસ્તે', 'HOLA', 'BONJOUR', 'નમસ્તે']
+  /* cycle "hello" across languages — ends on a Gujarati namaste */
+  const WORDS = [
+    'HELLO', 'HOLA', 'BONJOUR', 'CIAO', 'OLÁ', 'HALLO',
+    'こんにちは', '안녕하세요', '你好', 'ПРИВЕТ', 'MERHABA', 'નમસ્તે',
+  ]
   let wIdx = 0
   const wordInt = setInterval(() => {
     if (!plWord) {
@@ -102,28 +105,28 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     wIdx = Math.min(wIdx + 1, WORDS.length - 1)
     gsap.to(plWord, {
       yPercent: -120,
-      duration: 0.16,
+      duration: 0.13,
       ease: 'power2.in',
       onComplete: () => {
         plWord.textContent = WORDS[wIdx]
-        gsap.fromTo(plWord, { yPercent: 120 }, { yPercent: 0, duration: 0.22, ease: 'power2.out' })
+        gsap.fromTo(plWord, { yPercent: 120 }, { yPercent: 0, duration: 0.18, ease: 'power2.out' })
       },
     })
     if (wIdx >= WORDS.length - 1) clearInterval(wordInt)
-  }, 280)
+  }, 200)
 
   const counter = { v: 0 }
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
   tl.to(counter, {
     v: 100,
-    duration: 1.1,
+    duration: 2.4,
     ease: 'power2.inOut',
     onUpdate: () => {
       if (preNum) preNum.textContent = String(Math.round(counter.v)).padStart(3, '0')
     },
   })
-    .to(preLine, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
+    .to(preLine, { scaleX: 1, duration: 2.4, ease: 'power2.inOut' }, 0)
     /* photo comes alive as the count finishes */
     .to(preImg, { filter: 'grayscale(0%) contrast(1)', scale: 1.05, duration: 0.6, ease: 'power2.out' }, '-=0.4')
     .add(() => clearInterval(wordInt), '+=0.15')
@@ -149,7 +152,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     /* photo panel wipes in from the right edge */
     .from(
       '#hero-media',
-      { clipPath: 'inset(0% 0% 0% 100% round 340px)', duration: 1.1, ease: 'power3.inOut', clearProps: 'clipPath' },
+      { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.1, ease: 'power3.inOut', clearProps: 'clipPath' },
       '-=0.9'
     )
     .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -40, duration: 0.7, ease: 'back.out(1.7)' }, '-=0.45')
@@ -193,21 +196,15 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       })
     }
 
-    /* ---------- photo panel mouse parallax ---------- */
-    const media = document.getElementById('hero-media')
-    const mediaImg = media ? media.querySelector('img') : null
+    /* badge drifts on the seam (photo itself stays put — as-is) */
     const badgeEl = document.querySelector('.hero-badge')
-    if (media && mediaImg) {
-      const mX = gsap.quickTo(mediaImg, 'x', { duration: 0.7, ease: 'power2.out' })
-      const mY = gsap.quickTo(mediaImg, 'y', { duration: 0.7, ease: 'power2.out' })
+    if (badgeEl) {
       const bX = gsap.quickTo(badgeEl, 'x', { duration: 0.7, ease: 'power2.out' })
       const bY = gsap.quickTo(badgeEl, 'y', { duration: 0.7, ease: 'power2.out' })
       const hero = document.querySelector('.hero')
       hero?.addEventListener('pointermove', (e) => {
         const nx = (e.clientX / window.innerWidth) * 2 - 1
         const ny = (e.clientY / window.innerHeight) * 2 - 1
-        mX(nx * 12)
-        mY(ny * 8)
         bX(nx * -6)
         bY(ny * -4)
       })
