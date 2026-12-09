@@ -94,7 +94,8 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   /* cycle "hello" across languages — ends on a Gujarati namaste */
   const WORDS = [
     'HELLO', 'HOLA', 'BONJOUR', 'CIAO', 'OLÁ', 'HALLO',
-    'こんにちは', '안녕하세요', '你好', 'ПРИВЕТ', 'MERHABA', 'નમસ્તે',
+    'こんにちは', '안녕하세요', '你好', 'ПРИВЕТ', 'MERHABA',
+    'नमस्ते', 'નમસ્તે',
   ]
   let wIdx = 0
   const wordInt = setInterval(() => {
@@ -155,7 +156,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.1, ease: 'power3.inOut', clearProps: 'clipPath' },
       '-=0.9'
     )
-    .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -40, duration: 0.7, ease: 'back.out(1.7)' }, '-=0.45')
+    .from('.hero-xp', { autoAlpha: 0, y: 16, duration: 0.6 }, '-=0.45')
     .from('.hero-foot', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.5')
     .from('.nav-inner > *', { y: -18, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, '-=0.9')
 
@@ -196,19 +197,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       })
     }
 
-    /* badge drifts on the seam (photo itself stays put — as-is) */
-    const badgeEl = document.querySelector('.hero-badge')
-    if (badgeEl) {
-      const bX = gsap.quickTo(badgeEl, 'x', { duration: 0.7, ease: 'power2.out' })
-      const bY = gsap.quickTo(badgeEl, 'y', { duration: 0.7, ease: 'power2.out' })
-      const hero = document.querySelector('.hero')
-      hero?.addEventListener('pointermove', (e) => {
-        const nx = (e.clientX / window.innerWidth) * 2 - 1
-        const ny = (e.clientY / window.innerHeight) * 2 - 1
-        bX(nx * -6)
-        bY(ny * -4)
-      })
-    }
+    /* (photo panel stays static — image displayed exactly as provided) */
   }
 
   /* ---------- generic scroll reveals ---------- */
