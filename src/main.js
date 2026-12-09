@@ -52,7 +52,7 @@ if (greetEl) {
 /* ----------------------------------------------------------------
    Rotating hero role — scramble/decode
 ---------------------------------------------------------------- */
-const ROLES = ['Frontend Developer', 'WordPress Developer', 'Shopify Developer', 'From Rajkot, India']
+const ROLES = ['Frontend Developer', 'WordPress Developer', 'Shopify Developer']
 const roleEl = document.getElementById('role-text')
 let roleIdx = 0
 
@@ -83,37 +83,61 @@ if (reduced) {
    MOTION CONTEXT
 ================================================================ */
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-  /* ---------- preloader: portrait teaser → panel wipe ---------- */
+  /* ---------- preloader: greeting word cycle + portrait colorize ---------- */
   const preloader = document.querySelector('.preloader')
   const preNum = document.querySelector('.preloader__num')
   const preLine = document.querySelector('.preloader__line i')
   const preImg = document.querySelector('.preloader__portrait img')
+  const plWord = document.getElementById('pl-word')
   document.documentElement.classList.add('is-locked')
+
+  /* cycle greetings — ends on a Gujarati namaste */
+  const WORDS = ['HELLO', 'નમસ્તે', 'HOLA', 'BONJOUR', 'નમસ્તે']
+  let wIdx = 0
+  const wordInt = setInterval(() => {
+    if (!plWord) {
+      clearInterval(wordInt)
+      return
+    }
+    wIdx = Math.min(wIdx + 1, WORDS.length - 1)
+    gsap.to(plWord, {
+      yPercent: -120,
+      duration: 0.16,
+      ease: 'power2.in',
+      onComplete: () => {
+        plWord.textContent = WORDS[wIdx]
+        gsap.fromTo(plWord, { yPercent: 120 }, { yPercent: 0, duration: 0.22, ease: 'power2.out' })
+      },
+    })
+    if (wIdx >= WORDS.length - 1) clearInterval(wordInt)
+  }, 280)
 
   const counter = { v: 0 }
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
   tl.to(counter, {
     v: 100,
-    duration: 1.0,
+    duration: 1.1,
     ease: 'power2.inOut',
     onUpdate: () => {
       if (preNum) preNum.textContent = String(Math.round(counter.v)).padStart(3, '0')
     },
   })
-    .to(preLine, { scaleX: 1, duration: 1.0, ease: 'power2.inOut' }, 0)
+    .to(preLine, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
     /* photo comes alive as the count finishes */
-    .to(preImg, { filter: 'grayscale(0%) contrast(1)', scale: 1.06, duration: 0.55, ease: 'power2.out' }, '-=0.35')
-    .to('.preloader__stage', { autoAlpha: 0, y: -24, duration: 0.4 }, '+=0.1')
-    /* panels fly apart in opposite directions */
-    .to('.pl-panel--l', { xPercent: -101, duration: 0.8, ease: 'power4.inOut' }, '-=0.05')
-    .to('.pl-panel--r', { xPercent: 101, duration: 0.8, ease: 'power4.inOut' }, '<')
+    .to(preImg, { filter: 'grayscale(0%) contrast(1)', scale: 1.05, duration: 0.6, ease: 'power2.out' }, '-=0.4')
+    .add(() => clearInterval(wordInt), '+=0.15')
+    .to('.preloader__stage', { autoAlpha: 0, y: -30, duration: 0.45, ease: 'power2.in' }, '-=0.05')
+    .to('.preloader__num', { autoAlpha: 0, duration: 0.3 }, '<')
+    /* panels sweep up with a staggered seam */
+    .to('.pl-panel--l', { yPercent: -101, duration: 0.85, ease: 'power4.inOut' }, '-=0.1')
+    .to('.pl-panel--r', { yPercent: -101, duration: 0.85, ease: 'power4.inOut' }, '<+=0.08')
     .add(() => {
       document.documentElement.classList.remove('is-locked')
       if (preloader) preloader.style.display = 'none'
     })
     /* ---------- hero intro ---------- */
-    .from('.hero-greet', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.5')
+    .from('.hero-greet', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.55')
     .from(
       '.hero-name .char',
       { yPercent: 120, rotation: 8, duration: 0.9, ease: 'power3.out', stagger: 0.045 },
@@ -122,13 +146,12 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     .from('.hero-role', { autoAlpha: 0, y: 16, duration: 0.5 }, '-=0.5')
     .from('.hero-copy', { autoAlpha: 0, y: 20, duration: 0.7 }, '-=0.4')
     .from('.hero-cta .btn', { autoAlpha: 0, y: 18, duration: 0.6, stagger: 0.08 }, '-=0.45')
-    /* portrait wipes up into place, sticker + badge pop after */
+    /* photo panel wipes in from the right edge */
     .from(
-      '.hero-portrait',
-      { clipPath: 'inset(0% 0% 100% 0% round 999px 999px 26px 26px)', y: 50, duration: 1.05, ease: 'power3.inOut' },
-      '-=0.85'
+      '#hero-media',
+      { clipPath: 'inset(0% 0% 0% 100% round 340px)', duration: 1.1, ease: 'power3.inOut', clearProps: 'clipPath' },
+      '-=0.9'
     )
-    .from('.hero-sticker', { autoAlpha: 0, scale: 0.5, rotation: 30, duration: 0.55, ease: 'back.out(2)' }, '-=0.35')
     .from('.hero-badge', { autoAlpha: 0, scale: 0.6, rotation: -40, duration: 0.7, ease: 'back.out(1.7)' }, '-=0.45')
     .from('.hero-foot', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.5')
     .from('.nav-inner > *', { y: -18, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, '-=0.9')
@@ -170,22 +193,23 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       })
     }
 
-    /* ---------- portrait mouse parallax ---------- */
-    const portrait = document.getElementById('hero-portrait')
-    const sticker = document.querySelector('.hero-sticker')
-    if (portrait) {
-      const pX = gsap.quickTo(portrait, 'x', { duration: 0.6, ease: 'power2.out' })
-      const pY = gsap.quickTo(portrait, 'y', { duration: 0.6, ease: 'power2.out' })
-      const pR = gsap.quickTo(portrait, 'rotation', { duration: 0.8, ease: 'power2.out' })
-      const sX = gsap.quickTo(sticker, 'x', { duration: 0.7, ease: 'power2.out' })
+    /* ---------- photo panel mouse parallax ---------- */
+    const media = document.getElementById('hero-media')
+    const mediaImg = media ? media.querySelector('img') : null
+    const badgeEl = document.querySelector('.hero-badge')
+    if (media && mediaImg) {
+      const mX = gsap.quickTo(mediaImg, 'x', { duration: 0.7, ease: 'power2.out' })
+      const mY = gsap.quickTo(mediaImg, 'y', { duration: 0.7, ease: 'power2.out' })
+      const bX = gsap.quickTo(badgeEl, 'x', { duration: 0.7, ease: 'power2.out' })
+      const bY = gsap.quickTo(badgeEl, 'y', { duration: 0.7, ease: 'power2.out' })
       const hero = document.querySelector('.hero')
       hero?.addEventListener('pointermove', (e) => {
         const nx = (e.clientX / window.innerWidth) * 2 - 1
         const ny = (e.clientY / window.innerHeight) * 2 - 1
-        pX(nx * 14)
-        pY(ny * 10)
-        pR(nx * 1.6)
-        sX(nx * -8)
+        mX(nx * 12)
+        mY(ny * 8)
+        bX(nx * -6)
+        bY(ny * -4)
       })
     }
   }
